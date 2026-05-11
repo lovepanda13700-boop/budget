@@ -1,0 +1,27 @@
+Pour lancer le serveur :
+
+1- On se place dans le bon répertoire qui doit contenir notamment notre fichiers app.py et 
+create_db.py ainsi que nos répertoires static et templates etc
+
+2- On créé un environnement virtuel 
+python3 -m venv venv
+Puis on l'active avec 
+    source venv/bin/activate    (pour mac)
+    .\venv\Scripts\activate     (pour windows)
+
+3- Maintenant qu'on se trouve dans l'environnement virtuel on tape
+    pip install flask ou pip3 install flask
+
+4- On peut lancer le serveur avec python3 app.py
+
+
+Pour les tests il faudra avoir flask et pytest (python3 -m pip install pytest)
+et on exécute avec la commande pytest tests/test_app.py
+
+
+Mettre un projet sur github :
+1. Dans github '+' puis 'New repository
+2. Paramètres = public, no Readname .gitgnore license
+3. Ouvrir le terminal dans le répertoire du projet 
+
+

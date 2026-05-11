@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Revenus - Gestion Financière Étudiante</title>
+    <link rel="stylesheet" href="static/incomes&expenses.css">
+</head>
+
+<body>
+
+    {% include "header.html" %}
+    <br><br>
+
+<main>
+    <h2>Répartition des Revenus</h2>
+    <canvas id="incomeChart"></canvas>
+
+    <h3 id="incomes_details">Détails :</h3>
+    <div id="incomeLegend" style="max-width: 400px; margin: auto; margin-top: 20px;"></div>
+</main>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <script>
+        fetch('/income_data')
+            .then(response => response.json())
+            .then(data => {
+                const ctx = document.getElementById('incomeChart').getContext('2d');
+
+                const incomeChart = new Chart(ctx, {
+                    type: 'pie',
+                    data: {
+                        labels: data.labels,
+                        datasets: [{
+                            data: data.values,
+                            backgroundColor: data.colors,
+                        }]
+                    },
+                    options: {
+                        plugins: {
+                            legend: {
+                                display: false
+                            }
+                        }
+                    }
+                });
+
+                const legend = document.getElementById('incomeLegend');
+                data.labels.forEach((label, index) => {
+                    const item = document.createElement('div');
+                    item.innerHTML = `
+                        <span style="display: inline-block; width: 15px; height: 15px; background-color: ${data.colors[index]}; margin-right: 10px;"></span>
+                        <a href="#" onclick="showIncomeDetails(${data.category_ids[index]}, \`${label.replace(/`/g, '\\`')}\`); return false;">
+                            ${label} : ${data.values[index].toFixed(2)} €
+                        </a>
+                    `;
+                    legend.appendChild(item);
+                });
+            });
+
+        function showIncomeDetails(categoryId, label) {
+            fetch(`/incomes_by_category/${categoryId}`)
+                .then(response => response.json())
+                .then(data => {
+                    const modal = document.getElementById('transactionModal');
+                    const content = document.getElementById('modalContent');
+                    const title = document.getElementById('modalTitle');
+
+                    title.innerText = `Revenus pour "${label}"`;
+                    content.innerHTML = '';
+
+                    if (data.length === 0) {
+                        content.innerHTML = '<li>Aucun revenu trouvé.</li>';
+                    } else {
+                        data.forEach(t => {
+                            const li = document.createElement('li');
+                            const d = new Date(t.date);
+                            const formattedDate = `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`;
+                            li.textContent = `${formattedDate} : ${t.description} | ${parseFloat(t.amount).toFixed(2)} €`;
+                            content.appendChild(li);
+                        });
+                    }
+
+                    modal.style.display = 'flex';
+                });
+        }
+
+        function closeIncomeModal() {
+            document.getElementById('transactionModal').style.display = 'none';
+        }
+    </script>
+
+    <!-- Modal -->
+    <div id="transactionModal">
+        <div class="modal-box">
+            <h3 id="modalTitle">Détails du revenu</h3>
+            <ul id="modalContent"></ul>
+            <button onclick="closeIncomeModal()">Fermer</button>
+        </div>
+    </div>
+
+</body>
+</html>

@@ -1,0 +1,19 @@
+# J'ai déjà un projet dans un répertoire, que j'aimerai mettre sur mon compte github
+
+# Voici le projet sur lequel je travaille : une application de gestion de budget quelles idées pour améliorer et complexifier
+l'application 
+
+
+
+
+
+    - Faire l’interface connexion / page d’accueil sans compte (presque vide) / compte normal validation par mail et compte admin
+    - Possibilité lors de création de compte ou connexion de fixer ou modifier ses objectifs etc
+    - Loger le site sur un serveur
+    - Compte admin/ vérification par mail des nouveaux comptes
+    - Page d’accueil avec des widgets en plus (une barre d’avancement sur nos objectifs/ catégories)
+    - Possibilité de gérer ses plusieurs comptes bancaires à la fois avec des objectifs en commun ou séparé
+    - Pour l’admin possibilité de voir tous les comptes, sans voir infos personnelles, et de supprimer ou promouvoir admin un compte
+    - Possibilité aussi de passer à un nouveau mois c-a-d même objectif juste toutes dépenses et recettes remises à zéro + un récapitulatif 
+    du mois se créer et et visible dans l’onglet infos personnelles. Une fois dans cet onglet on peut extraire au format pdf notre 
+    relevé de compte ou de le supprimer de son espace

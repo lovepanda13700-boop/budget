@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dépenses - Gestion Financière Étudiante</title>
+    <link rel="stylesheet" href="static/incomes&expenses.css">
+</head>
+
+<body>
+
+    {% include "header.html" %}
+    
+    <br><br>
+
+    <main>
+        <section>
+            <h2>Répartition des Dépenses</h2>
+            <canvas id="expensesChart"></canvas>
+
+            <h3 id="expenses_details">Détails :</h3>
+            <div id="expensesLegend" style="max-width: 400px; margin: auto; margin-top: 20px;"></div>
+        </section>
+
+        <hr style="margin: 50px 0; border: 0; border-top: 1px solid #eee;">
+
+        <section>
+            
+            <div style="max-width: 800px; margin: auto; background: white; padding: 15px; border-radius: 8px;">
+                <canvas id="dailyBarChart"></canvas>
+            </div>
+        </section>
+    </main>
+
+    <div id="transactionModal">
+        <div class="modal-box">
+            <h3 id="modalTitle">Détails de la catégorie</h3>
+            <ul id="modalContent"></ul>
+            <button onclick="closeModal()" style="background-color: #36A2EB; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer;">Fermer</button>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+        // --- 1. GRAPHIQUE CIRCULAIRE (PAR CATÉGORIE) ---
+        fetch('/expenses_data')
+        .then(response => response.json())
+        .then(data => {
+            const ctx = document.getElementById('expensesChart').getContext('2d');
+
+            new Chart(ctx, {
+                type: 'pie',
+                data: {
+                    labels: data.labels,
+                    datasets: [{
+                        data: data.values,
+                        backgroundColor: data.colors,
+                    }]
+                },
+                options: {
+                    plugins: {
+                        legend: { display: false }
+                    }
+                }
+            });
+
+            const legend = document.getElementById('expensesLegend');
+            data.labels.forEach((label, index) => {
+                const item = document.createElement('div');
+                item.style.marginBottom = "8px";
+                item.innerHTML = `
+                    <span style="display: inline-block; width: 12px; height: 12px; background-color: ${data.colors[index]}; margin-right: 10px; border-radius: 2px;"></span>
+                    <a href="#" style="text-decoration: none; color: inherit; font-weight: bold;" onclick="showTransactions(${data.category_ids[index]}, \`${label.replace(/`/g, '\\`')}\`); return false;">
+                        ${label} : ${data.values[index].toFixed(2)} €
+                    </a>
+                `;
+                legend.appendChild(item);
+            });
+        });
+
+        // --- 2. GRAPHIQUE À BÂTONS (QUOTIDIEN) ---
+        fetch('/daily_expenses_data')
+        .then(response => response.json())
+        .then(data => {
+            const ctxBar = document.getElementById('dailyBarChart').getContext('2d');
+            
+            const barChart = new Chart(ctxBar, {
+                type: 'bar',
+                data: {
+                    labels: data.labels,
+                    datasets: [{
+                        label: 'Dépenses du jour (€)',
+                        data: data.values,
+                        backgroundColor: '#36A2EB',
+                        borderRadius: 5
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    onClick: (event, elements) => {
+                        if (elements.length > 0) {
+                            const index = elements[0].index;
+                            const dayLabel = data.labels[index]; // Récupère le jour (ex: "02")
+                            showTransactionsByDay(dayLabel);
+                        }
+                    },
+                    scales: {
+                        y: { max: 900, beginAtZero: true }
+                    },
+                    plugins: {
+                        legend: { display: false }
+                    }
+                }
+            });
+        });
+
+        // --- NOUVELLE FONCTION POUR LE CLIC SUR BÂTONNET ---
+        function showTransactionsByDay(day) {
+            fetch(`/transactions_by_date/${day}`)
+                .then(response => response.json())
+                .then(data => {
+                    const modal = document.getElementById('transactionModal');
+                    const content = document.getElementById('modalContent');
+                    const title = document.getElementById('modalTitle');
+
+                    title.innerText = `Transactions du ${day} Janvier 2026`;
+                    content.innerHTML = '';
+
+                    if (data.length === 0) {
+                        content.innerHTML = '<li>Aucune dépense ce jour-là.</li>';
+                    } else {
+                        data.forEach(t => {
+                            const li = document.createElement('li');
+                            li.style.padding = "8px 0";
+                            li.style.borderBottom = "1px solid #eee";
+                            li.innerHTML = `<strong>${t.description}</strong> : <span style="color: #e74c3c;">${parseFloat(t.amount).toFixed(2)} €</span>`;
+                            content.appendChild(li);
+                        });
+                    }
+                    modal.style.display = 'flex';
+                });
+        }
+
+        // --- 3. GESTION DE LA MODALE ET DES DATES ---
+        function showTransactions(categoryId, label) {
+            fetch(`/transactions_by_category/${categoryId}`)
+                .then(response => response.json())
+                .then(data => {
+                    const modal = document.getElementById('transactionModal');
+                    const content = document.getElementById('modalContent');
+                    const title = document.getElementById('modalTitle');
+
+                    title.innerText = `Transactions pour "${label}"`;
+                    content.innerHTML = '';
+
+                    if (data.length === 0) {
+                        content.innerHTML = '<li>Aucune transaction trouvée.</li>';
+                    } else {
+                        data.forEach(t => {
+                            const li = document.createElement('li');
+                            li.style.padding = "8px 0";
+                            li.style.borderBottom = "1px solid #eee";
+
+                            // Correction du formatage de date pour éviter le bug 1970
+                            let formattedDate = "Date inconnue";
+                            if (t.date) {
+                                // On découpe "2026-01-02 21:14:51" 
+                                const parts = t.date.split(' ')[0].split('-'); 
+                                if (parts.length === 3) {
+                                    formattedDate = `${parts[2]}/${parts[1]}/${parts[0]}`; 
+                                }
+                            }
+
+                            li.innerHTML = `<strong>${formattedDate}</strong> : ${t.description} | <span style="color: #e74c3c;">${parseFloat(t.amount).toFixed(2)} €</span>`;
+                            content.appendChild(li);
+                        });
+                    }
+                    modal.style.display = 'flex';
+                });
+        }
+
+        function closeModal() {
+            document.getElementById('transactionModal').style.display = 'none';
+        }
+    </script>
+
+</body>
+</html>

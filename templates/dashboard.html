@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tableau de Bord - Gestion Financière Étudiante</title>
+    <link rel="stylesheet" href="static/dashboard.css">
+    <link rel="icon" type="image/png" href="LOGO.png">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
+        integrity="sha512-9usAa10IRO0HhonpyAIVpjrylPvoDwiPUiKdWk5t3PyolY1cOd4DSE0Ga+ri4AuTroPR5aQvXU9xC6qOPnzFeg=="
+        crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <style>
+        /* Styles pour la modale */
+        .modal {
+            display: none; 
+            position: fixed; 
+            z-index: 1000; 
+            left: 0; top: 0;
+            width: 100%; height: 100%; 
+            background-color: rgba(0,0,0,0.6);
+            justify-content: center; 
+            align-items: center;
+        }
+        .modal-content {
+            background: white; 
+            padding: 30px; 
+            border-radius: 12px; 
+            width: 90%;
+            max-width: 450px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3); 
+            position: relative;
+        }
+        .modal-content h2 { margin-top: 0; color: #333; }
+        .modal-content label { display: block; margin-top: 15px; font-weight: bold; color: #555; }
+        .modal-content input, .modal-content select { 
+            width: 100%; padding: 10px; margin-top: 5px; 
+            border: 1px solid #ddd; border-radius: 6px; box-sizing: border-box;
+        }
+        .btn-new { 
+            background-color: #27ae60; color: white; padding: 12px 24px; 
+            border: none; border-radius: 6px; cursor: pointer; 
+            margin: 20px 0; font-size: 16px; transition: 0.3s;
+        }
+        .btn-new:hover { background-color: #219150; }
+        .btn-submit { 
+            background-color: #2980b9; color: white; border: none; 
+            width: 100%; padding: 12px; border-radius: 6px; 
+            margin-top: 25px; cursor: pointer; font-size: 16px;
+        }
+        .close { position: absolute; right: 20px; top: 15px; font-size: 28px; cursor: pointer; color: #aaa; }
+        .close:hover { color: black; }
+    </style>
+</head>
+
+<body>
+
+    {% include "header.html" %}
+
+    <main style="padding: 20px; max-width: 1000px; margin: auto;">
+        
+        <div class="card transactions">
+            <h2 class="card-title">Récapitulatif : Votre solde actuel est de {{ balance }} €</h2>
+        
+            <button onclick="openModal()" class="btn-new">
+                <i class="fas fa-plus"></i> New Transaction
+            </button>
+
+            <table border="1" style="width: 100%; border-collapse: collapse; margin-top: 10px;">
+                <thead>
+                    <tr style="background-color: #f8f9fa;">
+                        <th>Catégories</th>
+                        <th>Autorisé</th>
+                        <th>Dépensé</th>
+                        <th>Restant</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in recap_data %}
+                        <tr>
+                            <td>{{ item.nom }}</td>
+                            <td>{{ "%.2f"|format(item.autorise) }} €</td>
+                            <td>{{ "%.2f"|format(item.depense) }} €</td>
+                            <td style="color: {{ 'red' if item.restant < 0 else 'green' }};">
+                                {{ "%.2f"|format(item.restant) }} €
+                            </td>
+                        </tr>
+                    {% endfor %}
+
+                    <tr style="font-weight: bold; background-color: #f0f0f0;">
+                        <td><strong>Total</strong></td>
+                        <td><strong>{{ "%.2f"|format(total_data.autorise) }} €</strong></td>
+                        <td><strong>{{ "%.2f"|format(total_data.depense) }} €</strong></td>
+                        <td style="color: {{ 'red' if total_data.restant < 0 else 'black' }};">
+                            <strong>{{ "%.2f"|format(total_data.restant) }} €</strong>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+
+    <div id="transactionModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal()">&times;</span>
+            <h2>Nouvelle Transaction</h2>
+            
+            <form action="/add_new_transaction" method="POST">
+                <label>Type de transaction :</label>
+                <select name="type" id="typeSelect" onchange="filterCategories()" required>
+                    <option value="" disabled selected>Choisir...</option>
+                    <option value="income">Revenu (Entrée)</option>
+                    <option value="expense">Dépense (Sortie)</option>
+                </select>
+
+                <label>Catégorie :</label>
+                <select name="category_id" id="categorySelect" required>
+                    <option value="" disabled selected>Sélectionnez d'abord le type</option>
+                    <option class="cat-income" value="1">Salaire</option>
+                    <option class="cat-income" value="2">Pension Papa</option>
+                    <option class="cat-income" value="3">Pension Maman</option>
+                    <option class="cat-income" value="4">CAF</option>
+                    <option class="cat-income" value="5">Aides</option>
+                    <option class="cat-expense" value="6">A- Courses/ Nécessité</option>
+                    <option class="cat-expense" value="7">B- Charges</option>
+                    <option class="cat-expense" value="8">C- Santé/ Divers</option>
+                    <option class="cat-expense" value="9">D- Sorties/ Loisirs</option>
+                </select>
+
+                <label>Titre de la transaction :</label>
+                <input type="text" name="description" placeholder="Ex: Courses Leclerc" required>
+
+                <label>Montant (€) :</label>
+                <input type="number" name="amount" step="0.01" placeholder="0.00" required>
+
+                <label>Date :</label>
+                <input type="date" name="date" required id="dateInput">
+
+                <button type="submit" class="btn-submit">Ajouter au budget</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Ouvrir la fenêtre pop-up
+        function openModal() {
+            document.getElementById("transactionModal").style.display = "flex";
+            // Met la date du jour par défaut
+            document.getElementById("dateInput").valueAsDate = new Date();
+        }
+
+        // Fermer la fenêtre pop-up
+        function closeModal() {
+            document.getElementById("transactionModal").style.display = "none";
+        }
+
+        // Filtrer les catégories selon Income ou Expense
+        function filterCategories() {
+            const type = document.getElementById("typeSelect").value;
+            const incomeCats = document.querySelectorAll(".cat-income");
+            const expenseCats = document.querySelectorAll(".cat-expense");
+            const categorySelect = document.getElementById("categorySelect");
+
+            categorySelect.value = ""; // Réinitialise le choix
+
+            if (type === "income") {
+                incomeCats.forEach(el => el.style.display = "block");
+                expenseCats.forEach(el => el.style.display = "none");
+            } else if (type === "expense") {
+                incomeCats.forEach(el => el.style.display = "none");
+                expenseCats.forEach(el => el.style.display = "block");
+            }
+        }
+
+        // Fermer si on clique en dehors de la boîte blanche
+        window.onclick = function(event) {
+            let modal = document.getElementById("transactionModal");
+            if (event.target == modal) { closeModal(); }
+        }
+    </script>
+
+</body>
+</html>

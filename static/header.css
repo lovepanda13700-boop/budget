@@ -1,0 +1,111 @@
+/* Reset & base */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Montserrat', sans-serif;
+}
+
+body {
+    background-color: #e0f7fa;
+    color: #333;
+}
+
+/* --- Header principal --- */
+.header {
+    background-color: #37474f;
+    color: white;
+    padding: 1rem;
+    width: 100%;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+}
+
+/* Structure intérieure */
+.header-container {
+    width: 90%;
+    margin: 0 auto;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    flex-wrap: wrap;
+}
+
+/* Maison (à gauche) */
+.header-title {
+    color: white;
+    font-size: 24px;
+    font-weight: bold;
+    padding: 10px 20px;
+    text-decoration: none;
+}
+
+.header-title:hover {
+    color: #e0e0e0;
+}
+
+/* Zone centrale (date + boutons) */
+.header-center {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+/* Date affichée au-dessus */
+.header-date {
+    font-size: 28px;
+    font-weight: bold;
+    color: white;
+    margin-bottom: 20px;
+}
+
+/* Boutons */
+.app-link {
+    display: flex;
+    gap: 15px;
+    justify-content: center;
+}
+
+.btn-nav {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background-color: #4caf50;
+    color: white;
+    text-decoration: none;
+    padding: 12px 20px;
+    border-radius: 10px;
+    font-size: 16px;
+    font-weight: 500;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+    transition: background-color 0.3s ease, transform 0.2s ease;
+    width: 220px;
+    justify-content: center;
+}
+
+.btn-nav:hover {
+    background-color: #388e3c;
+    transform: scale(1.03);
+}
+
+.btn-nav i {
+    font-size: 18px;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .header-container {
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+    }
+
+    .header-center {
+        margin-top: 20px;
+    }
+
+    .app-link {
+        flex-direction: column;
+        gap: 10px;
+    }
+}

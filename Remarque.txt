@@ -1,0 +1,74 @@
+MOIS MAI 2026 :
+
+AUTORISE_PAR_CATEGORIE = {
+    6: 100,  # A- Courses / Nécessité
+    7: 725,  # B- Charges : Loyer = 425, basic fit = 24.99, EDF = 36.27, ass.Habi = 11.52, ass.Voit = 138.36, forfait tel = 7.99, essence = 80
+    8: 80, # C- Santé / Divers
+    9: 100   # D- Sorties / Loisirs 
+}
+    --> total dépenses = 1005
+    --> total recettes = 500 + 199 + 200 + 462.43 (paye) = 1361.43
+
+    négatif à couvrir = 462.43 - 397,76 = 64.67
+    somme à dépenser = total recettes - total dépenses = 356.43
+
+
+RESTE ANNÉE 2026 : 
+
+AUTORISE_PAR_CATEGORIE = {
+    6: 100,  # A- Courses / Nécessité
+    7: 251.34,  # B- Charges : basic fit = 24.99, ass.Voit = 138.36, forfait tel = 7.99, essence = 80
+    8: 80, # C- Santé / Divers
+    9: 100   # D- Sorties / Loisirs 
+    --> total dépenses = 531.34
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+## Income
+# 1 salaire
+# 2 pension papa
+# 3 pension maman
+# 4 caf
+# 5 aides
+## Expense
+# 6 courses / nécessité
+# 7 charges
+# 8 santé/ divers
+# 9 sorties / loisirs
+
+
+AUTORISE_PAR_CATEGORIE = {
+    6: 218.49€,  # A- Courses / Nécessité
+        précédemment 196.07 augmentation de 22.42€
+    7: 986.51,  # B- Charges : Loyer = 626, basic fit = 24.99, EDF = 40, ass.Habi = 11.52, ass.Voit = 146.01, forfait tel = 7.99, essence = 130
+        précédemment 933.93 augmentation de 52.58€
+    8: 85,  # C- Santé / Divers 
+        augmentation de 15€
+    9: 110   # D- Sorties / Loisirs 
+        augmentation de 10€
+    # --> total 1400
+}
+
+recettes = 
+    papa 500
+    maman 200
+    caf 200
+    leclerc 500
+    --> 1400€ DÉPENSABLE ET AU TOTAL 1400€ SUR LE COMPTE COURANT (X 100€ de plus terminé)
+
+!!! Le premier du mois avoir 504€ (la paye puis le complément de la caf)

@@ -1,0 +1,226 @@
+/* Général : pour expenses.html et income.html*/
+body {
+    background-size: cover;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: 100vh;
+    color: #333;
+}
+
+/* Contenu principal */
+main {
+    position: relative;
+    width: 80%;
+    max-width: 800px;
+    margin: 20px auto;
+    text-align: left;
+    padding: 20px;
+    background: white;
+    border-radius: 5px;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+}
+
+main h2 {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+main h3 {
+    text-align: center;
+    margin-top: 40px;
+    margin-bottom: 20px;
+}
+
+#expenses_details, #incomes_details {
+    text-decoration: underline; /* 👈 Ajout du soulignement */
+}
+
+
+/* Spécifique à expenses.html */
+/* Graphique */
+#expensesChart {
+    max-width: 400px;
+    max-height: 400px;
+    margin: auto;
+}
+
+#expensesLegend {
+    display: block; /* Les éléments s'affichent les uns en dessous des autres */
+    margin-top: 20px;
+}
+
+#expensesLegend a {
+    color: black; /* Change la couleur du texte en noir */
+    text-decoration: none; /* Supprime le surlignage du lien */
+    font-size: 14px; /* Ajuste la taille de la police */
+    font-weight: normal; /* Ajuste le poids de la police */
+    display: inline-flex; /* Aligne le texte et les cercles sur une même ligne */
+    align-items: center; /* Aligne le texte et le cercle verticalement */
+    margin: 5px 0; /* Crée un petit espace vertical entre chaque élément */
+}
+
+#expensesLegend span {
+    display: inline-block;
+    width: 15px;
+    height: 15px;
+    margin-right: 10px; /* Espace entre le cercle et le texte */
+    border-radius: 50%; /* Donne une forme circulaire aux couleurs */
+}
+/* Modal */
+#transactionModal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background-color: rgba(0, 0, 0, 0.6);
+    z-index: 9999;
+    justify-content: center;
+    align-items: center;
+}
+
+.modal-box {
+    background-color: white;
+    width: 80%;
+    max-width: 500px;
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 0 20px rgba(0, 0, 0, 0.4);
+    position: relative;
+    z-index: 10000;
+}
+
+.modal-box button {
+    margin-top: 15px;
+    background-color: #3498db;
+    color: white;
+    padding: 8px 16px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.modal-box button:hover {
+    background-color: #2980b9;
+}
+
+
+
+/* Spécifique à income.html */
+/* Graphique */
+#incomeChart {
+    max-width: 400px;
+    max-height: 400px;
+    margin: auto;
+}
+
+#incomeLegend {
+    max-width: 400px;
+    margin: auto;
+    margin-top: 20px;
+}
+
+/* Modal background */
+#transactionModal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background-color: rgba(0, 0, 0, 0.6);
+    z-index: 9999;
+    justify-content: center;
+    align-items: center;
+}
+
+/* Modal content */
+.modal-box {
+    background-color: white;
+    width: 80%;
+    max-width: 500px;
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 0 20px rgba(0, 0, 0, 0.4);
+    position: relative;
+    z-index: 10000;
+}
+
+.modal-box button {
+    margin-top: 15px;
+    background-color: #3498db;
+    color: white;
+    padding: 8px 16px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.modal-box button:hover {
+    background-color: #2980b9;
+}
+
+#incomeLegend {
+    display: block; /* Les éléments s'affichent les uns en dessous des autres */
+    margin-top: 20px;
+}
+
+#incomeLegend a {
+    color: black; /* Change la couleur du texte en noir */
+    text-decoration: none; /* Supprime le surlignage du lien */
+    font-size: 14px; /* Ajuste la taille de la police */
+    font-weight: normal; /* Ajuste le poids de la police */
+    display: inline-flex; /* Utilise un flexbox pour aligner le texte et les cercles sur une ligne */
+    align-items: center; /* Aligne le texte et le cercle verticalement */
+    margin: 5px 0; /* Crée un espace vertical entre les éléments */
+}
+
+#incomeLegend span {
+    display: inline-block; /* Garde les cercles de couleur à côté du texte */
+    width: 15px;
+    height: 15px;
+    margin-right: 10px; /* Espace entre le cercle et le texte */
+    border-radius: 50%; /* Donne une forme circulaire aux couleurs */
+}
+
+/* === Responsive Design pour expenses.html et income.html === */
+@media (max-width: 768px) {
+    main {
+        width: 90%;
+        padding: 15px;
+    }
+
+    main h2,
+    main h3 {
+        font-size: 1.2rem;
+        margin: 20px 0;
+    }
+
+    #expensesChart,
+    #incomeChart {
+        max-width: 100%;
+        max-height: 300px;
+    }
+
+    #expensesLegend,
+    #incomeLegend {
+        padding: 0 10px;
+    }
+
+    #expensesLegend a,
+    #incomeLegend a {
+        font-size: 13px;
+    }
+
+    .modal-box {
+        width: 90%;
+        padding: 15px;
+    }
+
+    .modal-box button {
+        width: 100%;
+        font-size: 14px;
+    }
+}
